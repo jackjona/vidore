@@ -20,7 +20,7 @@ const SliderContent = ({ type, name, location, data, label, path }) => {
               release_date,
               media_type,
             },
-            i
+            i,
           ) => (
             <div
               key={id}
@@ -42,7 +42,7 @@ const SliderContent = ({ type, name, location, data, label, path }) => {
                       : "/placeholder.png"
                   }
                   alt={titleName || original_title || "Poster"}
-                  className="rounded drop-shadow-sm w-[210px] h-[290px] md:w-[320px] md:h-[480px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                  className="rounded drop-shadow-sm w-[180px] md:w-[260px] aspect-[2/3] object-cover hover:opacity-70 transition-all duration-500 ease-in-out"
                   loading="lazy"
                   decoding="async"
                   width="320"
@@ -52,7 +52,7 @@ const SliderContent = ({ type, name, location, data, label, path }) => {
                   <h3 className="w-[13rem] md:w-full text-lg md:text-xl font-extrabold mt-6 px-2">
                     {titleName || original_title}
                   </h3>
-                  <div className="flex flex-col md:flex-row justify-start items-center my-2">
+                  <div className="flex flex-col md:flex-row justify-start items-center m-2">
                     <div
                       className="flex font-normal mx-auto"
                       aria-label="Rating"
@@ -85,7 +85,7 @@ const SliderContent = ({ type, name, location, data, label, path }) => {
                 </div>
               </Link>
             </div>
-          )
+          ),
         )}
       </Slider>
     </div>

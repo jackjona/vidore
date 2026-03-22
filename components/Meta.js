@@ -5,15 +5,15 @@ const Meta = (props) => {
   const title = `Vidore ${
     props.title
       ? `- ${props.title}`
-      : "- A Free Modern Video Discovery & Streaming Site"
+      : "- A Modern Video Discovery & Streaming Site"
   }  `;
   const description = `${
     props.desc
       ? `${props.desc}`
-      : "Vidore - A free modern video discovery and streaming website that includes everything you'll ever need."
+      : "Vidore - A modern video discovery and streaming website that includes everything you'll ever need."
   }`;
 
-  const version = "2025.12.06";
+  const version = "2026.03.22";
 
   useEffect(() => {
     if (typeof sessionStorage !== "undefined") {
@@ -23,7 +23,7 @@ const Meta = (props) => {
       }
     } else {
       console.error(
-        "Error: sessionStorage is not available or not defined in this browser."
+        "Error: sessionStorage is not available or not defined in this browser.",
       );
     }
   }, []);

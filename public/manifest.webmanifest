@@ -7,7 +7,7 @@
   "start_url": "/",
   "name": "Vidore",
   "short_name": "Vidore",
-  "description": "A Free Modern Video Discovery & Streaming Site",
+  "description": "A Modern Video Discovery & Streaming Site",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
