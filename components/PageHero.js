@@ -2,6 +2,13 @@ import Link from "next/link";
 import React from "react";
 
 const PageHero = ({ data, provider, showTrailer, tv, movie }) => {
+  const title = data.name ? data.name : data.original_title;
+  const justWatchType = tv ? "tv-show" : "movie";
+  const justWatchSlug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
   return (
     <div
       id="hero"
@@ -168,9 +175,7 @@ const PageHero = ({ data, provider, showTrailer, tv, movie }) => {
                 : "Buy/Rent On:"}
             </b>
             <Link
-              href={`https://www.justwatch.com/us/search?q=${
-                data.name ? data.name : data.original_title
-              }`}
+              href={`https://www.justwatch.com/us/${justWatchType}/${justWatchSlug}`}
               target="_blank"
               rel="noreferrer"
               className="flex mt-2"
