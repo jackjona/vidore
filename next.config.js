@@ -12,7 +12,12 @@ const nextConfig = {
   },
 };
 
-const { withSentryConfig } = require("@sentry/nextjs");
+const { withSentryConfig } = require("@sentry/nextjs/config");
+
+const turbopackEnv = process.env.TURBOPACK;
+const isTurbopack =
+  (turbopackEnv && turbopackEnv !== "false" && turbopackEnv !== "0") ||
+  process.argv.includes("--turbo");
 
 const sentryWebpackPluginOptions = {
   org: "jackj",
@@ -20,8 +25,14 @@ const sentryWebpackPluginOptions = {
   silent: !process.env.CI,
   widenClientFileUpload: true,
   tunnelRoute: "/monitoring",
-  disableLogger: true,
-  automaticVercelMonitors: true,
+  webpack: {
+    ...(!isTurbopack && {
+      treeshake: {
+        removeDebugLogging: true,
+      },
+    }),
+    automaticVercelMonitors: true,
+  },
 };
 
 module.exports = withSentryConfig(nextConfig, sentryWebpackPluginOptions);
