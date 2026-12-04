@@ -1,50 +1,77 @@
 import Link from "next/link";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 
-const HomeHero = ({ data }) => {
+const HomeHero = ({ data = [] }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  // Cycle through the items automatically every 6 seconds
+  const [isPaused, setIsPaused] = useState(false);
+
   useEffect(() => {
+    if (data.length < 2 || isPaused) return undefined;
+
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % data.length);
     }, 6000);
     return () => clearInterval(interval);
-  }, [data.length]);
+  }, [data.length, isPaused]);
+
+  if (data.length === 0) return null;
 
   return (
-    <div id="hero" className="relative md:h-[80vh] mt-8 overflow-hidden">
+    <div
+      id="hero"
+      className="relative md:min-h-[80vh] mt-4 md:mt-8 overflow-hidden"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsPaused(false);
+        }
+      }}
+    >
       {data.map((item, i) => {
         const isActive = i === currentIndex;
+        const title = item.title || item.name || item.original_title || item.original_name || "Untitled";
         return (
           <div
             key={item.id}
             aria-hidden={!isActive}
-            className={`transition-opacity duration-1000 ${
-              isActive ? "opacity-100 z-10" : "opacity-0 z-0 hidden"
-            }`}
+            inert={!isActive}
+            className={`${
+              isActive
+                ? "relative opacity-100 scale-100 z-10"
+                : "absolute inset-0 opacity-0 scale-[1.02] pointer-events-none"
+            } transition-all duration-1000 ease-in-out motion-reduce:transition-none`}
           >
-            <div className="relative flex flex-col md:flex-row justify-center items-center h-full text-center text-white md:text-left px-6 md:px-12">
-              <img
-                className="absolute inset-0 w-full h-full md:h-[80vh] object-cover opacity-50 blur-sm"
-                src={`https://image.tmdb.org/t/p/w1280/${item.backdrop_path}`}
-                alt={item.title || item.name || "Background"}
-              />
-
-              <Link href={`/${item.media_type}/${item.id}`}>
+            <div className="relative flex flex-col md:flex-row justify-center items-center min-h-[70vh] md:min-h-[80vh] text-center text-white md:text-left px-5 sm:px-8 md:px-12 py-10 md:py-12">
+              {item.backdrop_path && (
                 <img
-                  className="rounded-lg drop-shadow-2xl w-40 h-56 md:w-72 md:h-96 lg:w-80 lg:h-[30rem] mt-10 md:mt-0 hover:scale-105 transition-all duration-500 ease-in-out relative z-10"
-                  src={`https://image.tmdb.org/t/p/w500${item.poster_path}`}
-                  alt={item.title || item.name || "Poster"}
+                  className="absolute inset-0 w-full h-full object-cover opacity-50 blur-sm"
+                  src={`https://image.tmdb.org/t/p/w1280/${item.backdrop_path}`}
+                  alt=""
+                  aria-hidden="true"
+                />
+              )}
+
+              <Link
+                href={`/${item.media_type}/${item.id}`}
+                aria-label={`View ${title}`}
+                className="relative z-10 shrink-0"
+              >
+                <img
+                  className="rounded-lg drop-shadow-2xl w-40 h-56 md:w-72 md:h-96 lg:w-80 lg:h-[30rem] hover:scale-[1.02] transition-transform duration-300 object-cover"
+                  src={item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "/placeholder.png"}
+                  alt={title}
                   loading="lazy"
                 />
               </Link>
 
-              <div className="relative z-10 md:ml-20 my-10 md:my-20 mx-2 md:pl-2 text-center md:text-left">
-                <h1 className="max-w-full text-3xl md:text-5xl xl:text-6xl font-extrabold justify-center">
-                  {item.name ? item.name : item.original_title}
+              <div className="relative z-10 md:ml-12 lg:ml-20 mt-8 md:mt-0 mx-2 md:pl-2 text-center md:text-left">
+                <h1 className="max-w-full text-3xl md:text-5xl xl:text-6xl font-extrabold">
+                  {title}
                 </h1>
 
-                <div className="flex justify-center md:justify-start items-center my-6">
+                <div className="flex flex-wrap justify-center md:justify-start items-center my-5 gap-y-2">
                   <div className="flex items-center font-normal">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                       <path
@@ -65,18 +92,19 @@ const HomeHero = ({ data }) => {
                   <p className="text-lg">
                     {item.first_air_date
                       ? item.first_air_date.split("-")[0]
-                      : item.release_date.split("-")[0]}
+                    : item.release_date?.split("-")[0]}
                   </p>
                 </div>
 
-                <p className="max-w-2xl md:max-w-xl max-h-48 overflow-hidden text-lg font-medium">
-                  {item.overview}
+                <p className="max-w-2xl md:max-w-xl text-base md:text-lg font-medium line-clamp-4">
+                  {item.overview || "Discover more about this title."}
                 </p>
 
-                <Link href={`/${item.media_type}/${item.id}`}>
-                  <button className="mt-8 px-6 py-4 bg-primary rounded-lg hover:bg-sky-500 transition-all duration-300 ease-in-out font-semibold">
-                    View Details
-                  </button>
+                <Link
+                  href={`/${item.media_type}/${item.id}`}
+                  className="inline-flex mt-6 px-6 py-3 bg-primary rounded-lg hover:bg-sky-500 transition-colors font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                >
+                  View Details
                 </Link>
               </div>
             </div>
@@ -89,7 +117,12 @@ const HomeHero = ({ data }) => {
           <button
             key={i}
             onClick={() => setCurrentIndex(i)}
-            className={`h-2 w-2 rounded-full ${
+            type="button"
+            aria-label={`Show featured title ${i + 1}: ${
+              data[i].title || data[i].name || data[i].original_title || "Untitled"
+            }`}
+            aria-current={i === currentIndex ? "true" : undefined}
+            className={`h-2.5 w-2.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
               i === currentIndex ? "bg-white" : "bg-gray-500"
             }`}
           />

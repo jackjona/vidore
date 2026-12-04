@@ -6,6 +6,21 @@
 html,
 body {
   background-color: #000000;
+  color: #ffffff;
+}
+
+body {
+  min-width: 320px;
+}
+
+::selection {
+  color: #ffffff;
+  background: #1681cc;
+}
+
+:focus-visible {
+  outline: 2px solid #1681cc;
+  outline-offset: 3px;
 }
 
 /* Disable default <select> styling */
