@@ -8,6 +8,7 @@
 - Improved navigation, responsive layout, sliders, and search accessibility.
 - Added discovery page.
 - Added (local) watchlist support
+- Added share/deep-link support
 - Upgraded to Next.js 16.5.1.
 - Added version info to about page
 

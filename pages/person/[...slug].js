@@ -2,11 +2,35 @@ import Meta from "@/components/Meta";
 import Slider from "@/components/Slider";
 import Link from "next/link";
 import { fetchTMDBJson } from "@/lib/tmdb";
+import StructuredData from "@/components/StructuredData";
 
 const Slug = ({ data }) => {
   return (
     <>
-      <Meta title={data.name && data.name} />
+      <Meta
+        title={data.name}
+        desc={data.biography}
+        image={
+          data.profile_path
+            ? `https://image.tmdb.org/t/p/w500${data.profile_path}`
+            : undefined
+        }
+        type="profile"
+      />
+      <StructuredData
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: data.name,
+          description: data.biography,
+          image: data.profile_path
+            ? `https://image.tmdb.org/t/p/w500${data.profile_path}`
+            : undefined,
+          birthDate: data.birthday,
+          deathDate: data.deathday,
+          homeLocation: data.place_of_birth,
+        }}
+      />
       <div
         id="hero"
         className="relative flex flex-col lg:flex-row justify-center items-center h-full mb-12 overflow-hidden text-center text-white lg:text-left px-12"

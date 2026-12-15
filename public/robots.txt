@@ -1,5 +1,6 @@
 User-agent: *
-Allow: /$
-Allow: /about
-Allow: /search
-Disallow: /
+Allow: /
+
+Disallow: /api/
+Disallow: /monitoring
+Disallow: /watchlist

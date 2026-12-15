@@ -1,6 +1,7 @@
 import Link from "next/link";
 import React from "react";
 import { useWatchlist } from "@/lib/watchlist";
+import ShareButton from "@/components/ShareButton";
 
 const PageHero = ({ data, provider, showTrailer, tv, movie }) => {
   const { isSaved, toggleItem } = useWatchlist();
@@ -230,8 +231,16 @@ const PageHero = ({ data, provider, showTrailer, tv, movie }) => {
             <button
               type="button"
               onClick={showTrailer}
-              className="rounded-lg bg-primary px-6 py-3 font-semibold transition-colors hover:bg-sky-500"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold shadow-lg shadow-primary/20 transition-colors hover:bg-sky-500"
             >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-5 w-5"
+              >
+                <path d="M8 5v14l11-7z" />
+              </svg>
               Watch Trailer
             </button>
           )}
@@ -248,14 +257,25 @@ const PageHero = ({ data, provider, showTrailer, tv, movie }) => {
               })
             }
             aria-pressed={saved}
-            className={`rounded-lg border px-6 py-3 font-semibold transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-lg border px-5 py-3 font-semibold transition-colors ${
               saved
-                ? "border-primary bg-primary text-white"
-                : "border-gray-500 bg-secondary text-white hover:border-primary hover:bg-gray-800"
+                ? "border-primary/60 bg-primary/15 text-primary hover:bg-primary/25"
+                : "border-gray-600 bg-transparent text-white hover:border-primary hover:bg-primary/10"
             }`}
           >
-            {saved ? "In Watchlist" : "Add to Watchlist"}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill={saved ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="2"
+              className="h-5 w-5"
+            >
+              <path d="M6 3h12v18l-6-4-6 4z" />
+            </svg>
+            {saved ? "Saved" : "Watchlist"}
           </button>
+          <ShareButton title={title} />
         </div>
       </div>
     </div>
