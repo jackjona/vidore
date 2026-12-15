@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 
 const Slider = ({ children, type, location }) => {
-  const [height, setHeight] = useState("");
-
   const slideLeft = () => {
     var slider = document.getElementById(type);
     slider.scrollLeft = slider.scrollLeft - 500;
@@ -12,14 +10,6 @@ const Slider = ({ children, type, location }) => {
     var slider = document.getElementById(type);
     slider.scrollLeft = slider.scrollLeft + 500;
   };
-
-  useEffect(() => {
-    if (location === "home") {
-      setHeight("h-[25.8rem] md:h-[38.8rem]");
-    } else {
-      setHeight("h-[24rem]");
-    }
-  }, [location]);
 
   return (
     <div className="relative flex items-center bg-black mt-8 px-4 sm:px-6">

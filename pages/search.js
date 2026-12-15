@@ -1,48 +1,67 @@
 import Meta from "@/components/Meta";
 import Link from "next/link";
-import { React, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 function Search() {
-  /*   const [inputText, setInputText] = useState(""); */
   const [inputValue, setInputValue] = useState("");
   const [validQuery, setValidQuery] = useState(true);
   const [isLoading, setLoading] = useState(false);
   const [data, setData] = useState(null);
-
-  const handleFetch = async () => {
-    const response = await fetch(
-      `https://api.themoviedb.org/3/search/multi?api_key=${process.env.NEXT_PUBLIC_TMDB_API_KEY}&language=en-US&query=${inputValue}&page=1&include_adult=false`
-    );
-    const data = await response.json();
-    setData(data);
-  };
+  const [requestError, setRequestError] = useState(false);
 
   useEffect(() => {
-    if (inputValue != "") {
-      setLoading(true);
+    const query = inputValue.trim();
 
-      handleFetch();
-      setLoading(false);
-    } else if (inputValue === "") {
-      /*       console.log("Empty Input"); */
-    } else {
-      console.error("Error");
-      setValidQuery(false);
+    if (!query) {
+      return undefined;
     }
+
+    const controller = new AbortController();
+    let active = true;
+    const timeout = setTimeout(async () => {
+      setLoading(true);
+      setRequestError(false);
+
+      try {
+        const response = await fetch(
+          `/api/search?query=${encodeURIComponent(query)}`,
+          { signal: controller.signal },
+        );
+
+        if (!response.ok) {
+          throw new Error(`Search request failed with status ${response.status}`);
+        }
+
+        setData(await response.json());
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setRequestError(true);
+          setData(null);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }, 400);
+
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
   }, [inputValue]);
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (inputValue.includes("https" || "www")) {
+    const query = inputValue.trim();
+
+    if (/^(https?:\/\/|www\.)/i.test(query)) {
       setValidQuery(false);
-      console.error("Error");
-    } else if (inputValue === "") {
+    } else if (!query) {
       setValidQuery(false);
-      console.error("Error");
     } else {
-      setLoading(true);
-      handleFetch();
-      setLoading(false);
+      setValidQuery(true);
     }
   };
 
@@ -67,7 +86,16 @@ function Search() {
                 placeholder=" John Wick"
                 className="rounded-md w-7/12 ease-in-out px-2 py-3 text-gray-200/90 text-sm bg-slate-700 border-4 border-gray-400 focus:outline-none focus:ring-4 focus:ring-slate-700"
                 value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setInputValue(value);
+
+                  if (!value.trim()) {
+                    setData(null);
+                    setRequestError(false);
+                    setLoading(false);
+                  }
+                }}
                 required
               />
             </div>
@@ -81,14 +109,21 @@ function Search() {
                 </p>
               </div>
             )}
+            {requestError && (
+              <p role="alert" className="mt-2 text-red-600/80">
+                Search is temporarily unavailable. Please try again.
+              </p>
+            )}
           </div>
         </form>
 
         <div className="flex flex-wrap justify-center mb-20">
-          {data != null && data.results.length != 0 ? (
-            data.results.map((result, i) => (
+          {isLoading ? (
+            <p className="m-10 h-[56vh] font-bold text-2xl">Searching...</p>
+          ) : data != null && data.results.length != 0 ? (
+            data.results.map((result) => (
               <div
-                key={i}
+                key={result.id}
                 className="bg-secondary rounded-md hover:scale-[1.01] transition-all duration-300 ease-in-out pb-4 mx-1 sm:mx-3 mt-16"
               >
                 <Link href={`/${result.media_type}/${result.id}`}>
@@ -121,7 +156,7 @@ function Search() {
                 </Link>
               </div>
             ))
-          ) : (
+          ) : requestError ? null : (
             <p
               className={`${
                 !inputValue && "hidden"

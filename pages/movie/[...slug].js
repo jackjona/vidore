@@ -3,6 +3,7 @@ import TrailerOverlay from "@/components/TrailerOverlay";
 import Meta from "@/components/Meta";
 import PageContent from "@/components/PageContent";
 import PageHero from "@/components/PageHero";
+import { fetchTMDBJson } from "@/lib/tmdb";
 
 const Slug = ({ data, provider }) => {
   const [openTrailer, setOpenTrailer] = useState(false);
@@ -41,36 +42,34 @@ const Slug = ({ data, provider }) => {
 };
 
 export async function getServerSideProps({ params }) {
-  const getMovieData = await fetch(
-    `https://api.themoviedb.org/3/movie/${params.slug}?api_key=cf462bd4335ec8255cff20c070b1702a&append_to_response=content_ratings,videos,keywords,credits,recommendations`,
-    {
-      method: "GET",
-      headers: {
-        "content-type": "application/json",
+  const [slug, ...extraSegments] = params.slug;
+
+  if (extraSegments.length || !/^\d+$/.test(slug)) {
+    return { notFound: true };
+  }
+
+  try {
+    const [movieData, providerData] = await Promise.all([
+      fetchTMDBJson(`/movie/${slug}`, {
+        append_to_response:
+          "content_ratings,videos,keywords,credits,recommendations",
+      }),
+      fetchTMDBJson(`/movie/${slug}/watch/providers`),
+    ]);
+
+    return {
+      props: {
+        data: movieData,
+        provider: providerData,
       },
+    };
+  } catch (error) {
+    if (error.name === "TMDBError" && error.status === 404) {
+      return { notFound: true };
     }
-  );
 
-  const getProviderData = await fetch(
-    `https://api.themoviedb.org/3/movie/${params.slug}/watch/providers?api_key=cf462bd4335ec8255cff20c070b1702a`,
-    {
-      method: "GET",
-      headers: {
-        "content-type": "application/json",
-      },
-    }
-  );
-
-  const movieData = await getMovieData.json();
-
-  const providerData = await getProviderData.json();
-
-  return {
-    props: {
-      data: movieData,
-      provider: providerData,
-    },
-  };
+    throw error;
+  }
 }
 
 export default Slug;

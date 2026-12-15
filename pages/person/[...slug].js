@@ -1,6 +1,7 @@
 import Meta from "@/components/Meta";
 import Slider from "@/components/Slider";
 import Link from "next/link";
+import { fetchTMDBJson } from "@/lib/tmdb";
 
 const Slug = ({ data }) => {
   return (
@@ -291,23 +292,29 @@ const Slug = ({ data }) => {
 };
 
 export async function getServerSideProps({ params }) {
-  const getPersonData = await fetch(
-    `https://api.themoviedb.org/3/person/${params.slug}?api_key=cf462bd4335ec8255cff20c070b1702a&append_to_response=images,combined_credits`,
-    {
-      method: "GET",
-      headers: {
-        "content-type": "application/json",
+  const [slug, ...extraSegments] = params.slug;
+
+  if (extraSegments.length || !/^\d+$/.test(slug)) {
+    return { notFound: true };
+  }
+
+  try {
+    const PersonData = await fetchTMDBJson(`/person/${slug}`, {
+      append_to_response: "images,combined_credits",
+    });
+
+    return {
+      props: {
+        data: PersonData,
       },
+    };
+  } catch (error) {
+    if (error.name === "TMDBError" && error.status === 404) {
+      return { notFound: true };
     }
-  );
 
-  const PersonData = await getPersonData.json();
-
-  return {
-    props: {
-      data: PersonData,
-    },
-  };
+    throw error;
+  }
 }
 
 export default Slug;

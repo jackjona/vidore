@@ -2,6 +2,7 @@ import HomeSlider from "@/components/HomeSlider";
 import Hero from "@/components/Hero";
 import Meta from "@/components/Meta";
 import NetworkSlider from "@/components/NetworkSlider";
+import { fetchTMDBJson } from "@/lib/tmdb";
 
 export default function Home({
   trending,
@@ -72,34 +73,39 @@ export default function Home({
 }
 
 export async function getServerSideProps() {
-  const apiKey = process.env.TMDB_API_KEY;
-
   const endpoints = {
-    trending: `https://api.themoviedb.org/3/trending/all/week?api_key=${apiKey}`,
-    mostWatchedMovies: `https://api.themoviedb.org/3/discover/movie?api_key=${apiKey}&sort_by=popularity.desc&include_adult=false`,
-    highestRatedMovies: `https://api.themoviedb.org/3/discover/movie?api_key=${apiKey}&sort_by=vote_count.desc&include_adult=false`,
-    highestRatedTV: `https://api.themoviedb.org/3/discover/tv?api_key=${apiKey}&sort_by=vote_count.desc&include_adult=false`,
-    airingTV: `https://api.themoviedb.org/3/tv/on_the_air?api_key=${apiKey}&language=en-US&page=1`,
-    upcomingMovies: `https://api.themoviedb.org/3/movie/upcoming?api_key=${apiKey}&include_adult=false`,
+    trending: ["/trending/all/week"],
+    mostWatchedMovies: [
+      "/discover/movie",
+      { sort_by: "popularity.desc", include_adult: "false" },
+    ],
+    highestRatedMovies: [
+      "/discover/movie",
+      { sort_by: "vote_count.desc", include_adult: "false" },
+    ],
+    highestRatedTV: [
+      "/discover/tv",
+      { sort_by: "vote_count.desc", include_adult: "false" },
+    ],
+    airingTV: ["/tv/on_the_air", { language: "en-US", page: "1" }],
+    upcomingMovies: ["/movie/upcoming", { include_adult: "false" }],
   };
 
   try {
     const responses = await Promise.all(
-      Object.values(endpoints).map((url) =>
-        fetch(url, { headers: { "content-type": "application/json" } })
-      )
+      Object.values(endpoints).map(([path, searchParams]) =>
+        fetchTMDBJson(path, searchParams),
+      ),
     );
-
-    const data = await Promise.all(responses.map((res) => res.json()));
 
     return {
       props: {
-        trending: data[0],
-        mostWatchedMovies: data[1],
-        highestRatedMovies: data[2],
-        highestRatedTV: data[3],
-        airingTV: data[4],
-        upcomingMovies: data[5],
+        trending: responses[0],
+        mostWatchedMovies: responses[1],
+        highestRatedMovies: responses[2],
+        highestRatedTV: responses[3],
+        airingTV: responses[4],
+        upcomingMovies: responses[5],
       },
     };
   } catch (error) {

@@ -9,30 +9,49 @@ export default function DiscoverNetwork() {
   const [shows, setShows] = useState([]);
   const [network, setNetwork] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [requestError, setRequestError] = useState(false);
 
   useEffect(() => {
     if (!id) return;
 
+    const controller = new AbortController();
+    let active = true;
+
     async function fetchData() {
-      const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY;
+      setLoading(true);
+      setRequestError(false);
 
-      // Fetch network details
-      const netRes = await fetch(
-        `https://api.themoviedb.org/3/network/${id}?api_key=${apiKey}&language=en-US`
-      );
-      const netData = await netRes.json();
-      setNetwork(netData);
+      try {
+        const response = await fetch(`/api/network/${id}`, {
+          signal: controller.signal,
+        });
 
-      // Fetch shows for this network
-      const showRes = await fetch(
-        `https://api.themoviedb.org/3/discover/tv?with_networks=${id}&api_key=${apiKey}&language=en-US&sort_by=popularity.desc`
-      );
-      const showData = await showRes.json();
-      setShows(showData.results || []);
-      setLoading(false);
+        if (!response.ok) {
+          throw new Error(`Network request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        setNetwork(data.network);
+        setShows(data.shows);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setRequestError(true);
+          setNetwork(null);
+          setShows([]);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
     }
 
     fetchData();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [id]);
 
   return (
@@ -56,7 +75,11 @@ export default function DiscoverNetwork() {
         </div>
       )}
 
-      {shows.length === 0 ? (
+      {requestError ? (
+        <p role="alert" className="text-gray-400">
+          Unable to load shows for this network.
+        </p>
+      ) : shows.length === 0 && !loading ? (
         <p className="text-gray-400">
           No trending shows found for this network.
         </p>

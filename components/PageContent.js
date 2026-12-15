@@ -11,35 +11,44 @@ const PageContent = ({ data, type }) => {
   const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
     const fetchData = async () => {
       setLoading(true);
-      const res = await fetch(
-        `https://api.themoviedb.org/3/tv/${data.id}/season/${seasonNumber}?api_key=cf462bd4335ec8255cff20c070b1702a`,
-        {
-          method: "GET",
-          headers: {
-            "content-type": "application/json",
-          },
+      setError(false);
+
+      try {
+        const res = await fetch(
+          `/api/tv/${data.id}/season/${seasonNumber}`,
+          { signal: controller.signal },
+        );
+
+        if (!res.ok) {
+          throw new Error(`Season request failed with status ${res.status}`);
         }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        setSeasonData(data);
-        setLoading(false);
-      } else {
-        setLoading(false);
-        setError(true);
+
+        setSeasonData(await res.json());
+      } catch (fetchError) {
+        if (fetchError.name !== "AbortError") {
+          setError(true);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
     };
 
-    try {
-      {
-        data && type === "tv" && fetchData();
-      }
-    } catch (error) {
-      setError(true);
+    if (data && type === "tv") {
+      fetchData();
     }
-  }, [seasonNumber, data]);
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [seasonNumber, data, type]);
 
   const handleChange = (event) => {
     setSeasonNumber(event.target.value);
@@ -47,6 +56,11 @@ const PageContent = ({ data, type }) => {
 
   return (
     <>
+      {error && (
+        <p role="alert" className="text-center text-red-400 mt-8">
+          Unable to load season details.
+        </p>
+      )}
       {!isLoading && seasonData && data.seasons && (
         <div id="episodes">
           <div className="flex flex-col justify-center lg:justify-start items-center lg:items-start max-w-full text-white text-center font-bold mt-12 -mb-4 lg:ml-26">

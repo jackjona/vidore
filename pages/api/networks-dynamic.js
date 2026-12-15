@@ -1,3 +1,5 @@
+import { fetchTMDBJson } from "@/lib/tmdb";
+
 export default async function handler(req, res) {
   const ids = [
     213, // Netflix
@@ -14,20 +16,24 @@ export default async function handler(req, res) {
     3897, // TVing
   ];
 
-  const results = [];
-
-  for (const id of ids) {
-    const response = await fetch(
-      `https://api.themoviedb.org/3/network/${id}?api_key=${process.env.TMDB_API_KEY}`
+  try {
+    const networks = await Promise.all(
+      ids.map((id) => fetchTMDBJson(`/network/${id}`)),
     );
-    const data = await response.json(); // Cycle through the items automatically
-    results.push({
+
+    const results = networks.map((data) => ({
       id: data.id,
       name: data.name,
-      //  logo: `https://image.tmdb.org/t/p/original${data.logo_path}`,
       logo: `https://image.tmdb.org/t/p/w500${data.logo_path}`,
-    });
-  }
+    }));
 
-  res.status(200).json(results);
+    return res.status(200).json(results);
+  } catch (error) {
+    if (error.name === "TMDBError") {
+      return res.status(502).json({ error: "TMDB request failed" });
+    }
+
+    console.error("TMDB networks request failed:", error);
+    return res.status(500).json({ error: "Unable to load networks" });
+  }
 }
