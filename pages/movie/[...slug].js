@@ -34,7 +34,12 @@ const Slug = ({ data, provider }) => {
         id="movie-page"
         className={`${openTrailer ? "w-full h-full blur-sm" : "visible"} `}
       >
-        <PageHero data={data} provider={provider} showTrailer={showTrailer} />
+        <PageHero
+          data={data}
+          provider={provider}
+          showTrailer={showTrailer}
+          movie
+        />
         <PageContent data={data} type="movie" />
       </div>
     </>

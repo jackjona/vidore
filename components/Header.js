@@ -4,6 +4,8 @@ import { useRouter } from "next/router";
 
 const links = [
   { href: "/", label: "Home" },
+  { href: "/discover", label: "Discover" },
+  { href: "/watchlist", label: "Watchlist" },
   { href: "/about", label: "About" },
   { href: "/search", label: "Search" },
 ];
@@ -14,7 +16,7 @@ const Header = () => {
   return (
     <header className="sticky top-0 w-full z-50 bg-black/90 backdrop-blur-md shadow-md">
       <nav className="px-4 sm:px-6 lg:px-12 py-3 sm:py-4">
-        <div className="flex items-center justify-between max-w-screen-xl mx-auto">
+        <div className="flex flex-col gap-3 items-center sm:flex-row sm:justify-between max-w-screen-xl mx-auto">
           <Link
             href="/"
             className="flex items-center"
@@ -29,7 +31,7 @@ const Header = () => {
             />
           </Link>
 
-          <ul className="flex flex-row gap-4 sm:gap-6 md:gap-8 text-sm sm:text-base md:text-lg font-semibold text-white">
+          <ul className="flex w-full justify-between gap-2 text-xs sm:w-auto sm:justify-start sm:gap-6 md:gap-8 sm:text-base md:text-lg font-semibold text-white">
             {links.map((link) => {
               const isActive =
                 link.href === "/"

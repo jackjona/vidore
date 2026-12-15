@@ -1,8 +1,12 @@
 import Link from "next/link";
 import React from "react";
+import { useWatchlist } from "@/lib/watchlist";
 
 const PageHero = ({ data, provider, showTrailer, tv, movie }) => {
+  const { isSaved, toggleItem } = useWatchlist();
   const title = data.name ? data.name : data.original_title;
+  const mediaType = tv ? "tv" : "movie";
+  const saved = isSaved(data.id, mediaType);
   const justWatchType = tv ? "tv-show" : "movie";
   const justWatchSlug = title
     .toLowerCase()
@@ -23,7 +27,7 @@ const PageHero = ({ data, provider, showTrailer, tv, movie }) => {
         /*  loading="lazy" */
       />
       <img
-        className="rounded-lg drop-shadow-2xl w-[270px] h-[400px] md:w-[340px] md:h-[480px] mt-4 lg:-mt-20 hover:scale-105 transition-all duration-500 ease-in-out"
+        className="block aspect-[2/3] w-[270px] rounded-lg bg-gray-800 object-cover object-center drop-shadow-2xl mt-4 lg:-mt-20 hover:scale-105 transition-all duration-500 ease-in-out md:w-[340px]"
         src={
           data.poster_path
             ? `https://image.tmdb.org/t/p/w500${data.poster_path}`
@@ -221,14 +225,38 @@ const PageHero = ({ data, provider, showTrailer, tv, movie }) => {
             </Link>
           </div>
         )}
-        {data.videos.results.length != 0 && (
+        <div className="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
+          {data.videos.results.length != 0 && (
+            <button
+              type="button"
+              onClick={showTrailer}
+              className="rounded-lg bg-primary px-6 py-3 font-semibold transition-colors hover:bg-sky-500"
+            >
+              Watch Trailer
+            </button>
+          )}
           <button
-            onClick={showTrailer}
-            className="mt-4 px-6 py-5 bg-primary rounded-lg hover:bg-sky-500 hover:rounded-xl transition-all duration-300 ease-in-out font-semibold"
+            type="button"
+            onClick={() =>
+              toggleItem({
+                id: data.id,
+                mediaType,
+                title,
+                poster_path: data.poster_path,
+                release_date: data.release_date,
+                first_air_date: data.first_air_date,
+              })
+            }
+            aria-pressed={saved}
+            className={`rounded-lg border px-6 py-3 font-semibold transition-colors ${
+              saved
+                ? "border-primary bg-primary text-white"
+                : "border-gray-500 bg-secondary text-white hover:border-primary hover:bg-gray-800"
+            }`}
           >
-            Watch Trailer
+            {saved ? "In Watchlist" : "Add to Watchlist"}
           </button>
-        )}
+        </div>
       </div>
     </div>
   );

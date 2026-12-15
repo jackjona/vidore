@@ -1,188 +1,240 @@
 import Meta from "@/components/Meta";
+import MediaCard from "@/components/MediaCard";
+import { EmptyState, LoadingGrid } from "@/components/ContentStates";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
-function Search() {
-  const [inputValue, setInputValue] = useState("");
-  const [validQuery, setValidQuery] = useState(true);
-  const [isLoading, setLoading] = useState(false);
-  const [data, setData] = useState(null);
-  const [requestError, setRequestError] = useState(false);
+const tabs = [
+  { value: "multi", label: "All" },
+  { value: "movie", label: "Movies" },
+  { value: "tv", label: "TV Shows" },
+  { value: "person", label: "People" },
+];
 
-  const isValidQuery = (query) =>
-    query.length > 0 && !/^(https?:\/\/|www\.)/i.test(query);
+function isValidQuery(query) {
+  return query.length > 0 && !/^(https?:\/\/|www\.)/i.test(query);
+}
+
+export default function Search({ initialQuery, initialType, initialPage }) {
+  const router = useRouter();
+  const [draft, setDraft] = useState(initialQuery);
+  const [query, setQuery] = useState(initialQuery);
+  const [type, setType] = useState(initialType);
+  const [page, setPage] = useState(initialPage);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(Boolean(initialQuery));
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    const query = inputValue.trim();
-
-    if (!isValidQuery(query)) {
-      return undefined;
-    }
+    if (!query) return undefined;
 
     const controller = new AbortController();
     let active = true;
-    const timeout = setTimeout(async () => {
+
+    async function fetchResults() {
       setLoading(true);
-      setRequestError(false);
+      setError(false);
 
       try {
-        const response = await fetch(
-          `/api/search?query=${encodeURIComponent(query)}`,
-          { signal: controller.signal },
-        );
+        const params = new URLSearchParams({
+          query,
+          type,
+          page: String(page),
+        });
+        const response = await fetch(`/api/search?${params}`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error(`Search request failed with status ${response.status}`);
         }
 
-        setData(await response.json());
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          setRequestError(true);
+        const nextData = await response.json();
+        if (active) setData(nextData);
+      } catch (fetchError) {
+        if (fetchError.name !== "AbortError" && active) {
+          setError(true);
           setData(null);
         }
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
-    }, 400);
+    }
 
+    fetchResults();
     return () => {
       active = false;
-      clearTimeout(timeout);
       controller.abort();
     };
-  }, [inputValue]);
+  }, [query, type, page]);
 
-  const onSubmit = (e) => {
-    e.preventDefault();
-    const query = inputValue.trim();
+  const updateUrl = (nextQuery, nextType, nextPage) => {
+    const params = {};
+    if (nextQuery) params.q = nextQuery;
+    if (nextType !== "multi") params.type = nextType;
+    if (nextPage > 1) params.page = String(nextPage);
 
-    setValidQuery(isValidQuery(query));
+    router.replace({ pathname: "/search", query: params }, undefined, {
+      shallow: true,
+    });
   };
+
+  const submitSearch = (event) => {
+    event.preventDefault();
+    const nextQuery = draft.trim();
+    if (!isValidQuery(nextQuery)) return;
+
+    setQuery(nextQuery);
+    setPage(1);
+    updateUrl(nextQuery, type, 1);
+  };
+
+  const changeType = (nextType) => {
+    setType(nextType);
+    setPage(1);
+    updateUrl(query, nextType, 1);
+  };
+
+  const changePage = (nextPage) => {
+    setPage(nextPage);
+    updateUrl(query, type, nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const validQuery = isValidQuery(draft);
+  const results = data?.results || [];
 
   return (
     <>
-      <Meta />
-      <div
-        className={`text-white flex flex-col items-center ${
-          inputValue === "" && data === null ? "h-[80vh]" : "h-full mt-20"
-        }`}
-      >
-        <form onSubmit={onSubmit} className="w-full max-w-2xl px-6">
-          <div className="flex flex-col items-center text-center">
-            <h1 className="mb-3 text-2xl font-bold sm:text-4xl">
+      <Meta title="Search" />
+      <main className="min-h-[70vh] bg-black px-4 py-12 text-white sm:px-6">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <h1 className="text-3xl font-bold sm:text-4xl">
               Find Something to Watch
             </h1>
-            <p className="mb-8 text-gray-400">
-              Search for movies, TV shows, and people.
+            <p className="mt-3 text-gray-400">
+              Search movies, TV shows, and people.
             </p>
-            <div className="flex w-full flex-col gap-3 sm:flex-row">
+            <form onSubmit={submitSearch} className="mt-8 flex flex-col gap-3 sm:flex-row">
               <input
-                type="text"
-                name="search"
+                type="search"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
                 aria-label="Search"
                 aria-invalid={!validQuery}
-                aria-describedby="search-status"
                 placeholder="Try John Wick"
                 className="min-w-0 flex-1 rounded-lg border border-gray-600 bg-slate-800 px-4 py-3 text-gray-100 placeholder:text-gray-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                value={inputValue}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setInputValue(value);
-                  setValidQuery(isValidQuery(value));
-
-                  if (!isValidQuery(value.trim())) {
-                    setData(null);
-                    setRequestError(false);
-                    setLoading(false);
-                  }
-                }}
-                required
               />
               <button
                 type="submit"
-                className="rounded-lg bg-primary px-8 py-3 font-semibold shadow-lg shadow-primary/20 transition-colors hover:bg-sky-500"
+                disabled={!validQuery}
+                className="rounded-lg bg-primary px-8 py-3 font-semibold transition-colors hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Search
               </button>
-            </div>
-            <div id="search-status" className="mt-3 min-h-8" aria-live="polite">
-              {!validQuery && (
-                <p role="alert" className="text-red-400">
-                  Invalid Query. Please only search using words.
-                </p>
-              )}
-              {requestError && (
-                <p role="alert" className="text-red-400">
-                  Search is temporarily unavailable. Please try again.
-                </p>
-              )}
-            </div>
+            </form>
+            {!validQuery && draft && (
+              <p role="alert" className="mt-3 text-red-400">
+                Enter a search term without a URL.
+              </p>
+            )}
           </div>
-        </form>
 
-        <div className="mb-20 flex flex-wrap justify-center" aria-live="polite">
-          {isLoading ? (
-            <p className="m-10 h-[56vh] font-bold text-2xl">Searching...</p>
-          ) : data != null && data.results.length != 0 ? (
-            data.results.map((result) => (
-              <div
-                key={result.id}
-                className="mx-1 mt-16 w-[185px] overflow-hidden rounded-lg bg-secondary pb-4 transition-all duration-300 ease-in-out hover:scale-[1.01] sm:mx-3"
-              >
-                <Link href={`/${result.media_type}/${result.id}`}>
-                  <img
-                    className="z-0 rounded drop-shadow-sm w-[185px] h-[278px] hover:opacity-70 transition-all duration-500 ease-in-out"
-                    src={
-                      result.profile_path || result.poster_path
-                        ? `https://image.tmdb.org/t/p/w500${
-                            result.profile_path
-                              ? result.profile_path
-                              : result.poster_path
-                          }`
-                        : "/placeholder.png"
-                    }
-                    alt={
-                      result.name ||
-                      result.title ||
-                      result.original_name ||
-                      result.original_title ||
-                      "Search result"
-                    }
-                    loading="lazy"
-                    width="185px"
-                    height="278px"
+          {query && (
+            <div className="mt-10 flex flex-wrap justify-center gap-2">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => changeType(tab.value)}
+                  aria-pressed={type === tab.value}
+                  className={`rounded-full px-5 py-2 font-semibold transition-colors ${
+                    type === tab.value
+                      ? "bg-primary text-white"
+                      : "bg-secondary text-gray-300 hover:bg-gray-800"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-10" aria-live="polite">
+            {loading ? (
+              <LoadingGrid />
+            ) : error ? (
+              <EmptyState
+                title="Search unavailable"
+                description="We could not complete your search. Please try again."
+              />
+            ) : query && results.length === 0 ? (
+              <EmptyState
+                title="No results found"
+                description={`We could not find anything matching "${query}". Try a broader search.`}
+              />
+            ) : !query ? (
+              <EmptyState
+                title="Start your search"
+                description="Search for a title or person to discover something new."
+              />
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {results.map((item) => (
+                  <MediaCard
+                    key={`${item.media_type || type}-${item.id}`}
+                    item={item}
+                    mediaType={item.media_type || (type === "multi" ? undefined : type)}
                   />
-
-                  <div className="px-3 pt-3">
-                    <p className="text-xl font-bold break-words">
-                      {result.name ||
-                        result.title ||
-                        result.original_name ||
-                        result.original_title}
-                    </p>
-                    <p className="text-sm text-gray-400 font-normal italic pt-1">
-                      {result.character}
-                    </p>
-                  </div>
-                </Link>
+                ))}
               </div>
-            ))
-          ) : requestError || !validQuery ? null : (
-            <p
-              className={`${
-                !inputValue && "hidden"
-              } m-10 h-[56vh] font-bold text-2xl`}
-            >
-              No Results Found
-            </p>
+            )}
+          </div>
+
+          {data && data.total_pages > 1 && (
+            <div className="mt-10 flex items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => changePage(page - 1)}
+                disabled={page <= 1}
+                className="rounded-lg bg-secondary px-5 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="text-gray-300">
+                Page {page} of {Math.min(data.total_pages, 500)}
+              </span>
+              <button
+                type="button"
+                onClick={() => changePage(page + 1)}
+                disabled={page >= Math.min(data.total_pages, 500)}
+                className="rounded-lg bg-secondary px-5 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
           )}
         </div>
-      </div>
+      </main>
     </>
   );
 }
 
-export default Search;
+export async function getServerSideProps({ query }) {
+  const initialQuery =
+    typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
+  const initialType = ["multi", "movie", "tv", "person"].includes(query.type)
+    ? query.type
+    : "multi";
+  const parsedPage = Number(query.page || 1);
+  const initialPage =
+    Number.isInteger(parsedPage) && parsedPage > 0 && parsedPage <= 500
+      ? parsedPage
+      : 1;
+
+  return {
+    props: { initialQuery, initialType, initialPage },
+  };
+}

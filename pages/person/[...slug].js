@@ -22,7 +22,7 @@ const Slug = ({ data }) => {
           target="_blank"
         >
           <img
-            className="border-2 border-primary rounded-lg drop-shadow-2xl w-[270px] h-[400px] md:w-[320px] md:h-[480px] mt-4 hover:scale-105 transition-all duration-500 ease-in-out"
+            className="block aspect-[2/3] w-[270px] rounded-lg border-2 border-primary bg-gray-800 object-cover object-center drop-shadow-2xl mt-4 hover:scale-105 transition-all duration-500 ease-in-out md:w-[320px]"
             src={
               data.profile_path
                 ? `https://image.tmdb.org/t/p/w500${data.profile_path}`
@@ -115,7 +115,7 @@ const Slug = ({ data }) => {
                         target="_blank"
                       >
                         <img
-                          className="rounded drop-shadow-sm w-[240px] h-[350px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                          className="block aspect-[2/3] w-[240px] bg-gray-800 object-cover object-center rounded drop-shadow-sm hover:opacity-70 transition-all duration-500 ease-in-out"
                           src={`https://image.tmdb.org/t/p/w500${data.file_path}`}
                           alt=""
                           loading="lazy"
@@ -143,7 +143,7 @@ const Slug = ({ data }) => {
                         target="_blank"
                       >
                         <img
-                          className="rounded drop-shadow-sm w-[240px] h-[350px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                          className="block aspect-[2/3] w-[240px] bg-gray-800 object-cover object-center rounded drop-shadow-sm hover:opacity-70 transition-all duration-500 ease-in-out"
                           src={`https://image.tmdb.org/t/p/w500${data.file_path}`}
                           alt=""
                           loading="lazy"
@@ -173,7 +173,7 @@ const Slug = ({ data }) => {
                     >
                       <Link href={`/${cast.media_type}/${cast.id}`}>
                         <img
-                          className="rounded drop-shadow-sm w-[185px] h-[278px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                          className="block aspect-[2/3] w-[185px] bg-gray-800 object-cover object-center rounded drop-shadow-sm hover:opacity-70 transition-all duration-500 ease-in-out"
                           src={
                             cast.poster_path
                               ? `https://image.tmdb.org/t/p/w500${cast.poster_path}`
@@ -238,7 +238,7 @@ const Slug = ({ data }) => {
                     >
                       <Link href={`/${cast.media_type}/${cast.id}`}>
                         <img
-                          className="z-0 rounded drop-shadow-sm w-[185px] h-[278px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                          className="block aspect-[2/3] w-[185px] bg-gray-800 object-cover object-center rounded drop-shadow-sm hover:opacity-70 transition-all duration-500 ease-in-out"
                           src={
                             cast.profile_path
                               ? `https://image.tmdb.org/t/p/w500${cast.profile_path}`

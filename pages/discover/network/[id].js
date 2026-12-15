@@ -92,7 +92,7 @@ export default function DiscoverNetwork() {
             >
               <Link href={`/tv/${show.id}`}>
                 <img
-                  className="z-0 rounded-t-md drop-shadow-sm mx-auto hover:opacity-80 transition-all duration-500 ease-in-out object-cover"
+                  className="block aspect-[2/3] w-[185px] rounded-t-md bg-gray-800 object-cover object-center drop-shadow-sm hover:opacity-80 transition-all duration-500 ease-in-out"
                   src={
                     show.poster_path
                       ? `https://image.tmdb.org/t/p/w500${show.poster_path}`

@@ -18,6 +18,17 @@ A Modern Video Discovery & Streaming Site. <br />
 
 ---
 
+## Features
+
+- Search movies, TV shows, and people with shareable URLs and pagination.
+- Discover titles by media type, genre, year, rating, and sort order.
+- Save movies and TV shows to a persistent watchlist.
+- Browse streaming networks and their trending shows.
+- View trailers, cast, recommendations, episodes, and provider details.
+- Responsive dark UI with themed loading, empty, 404, and error states.
+
+---
+
 ## Develop Locally
 
 1. Clone this repository

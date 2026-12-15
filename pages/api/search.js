@@ -18,16 +18,26 @@ export default async function handler(req, res) {
 
   const query =
     typeof req.query.query === "string" ? req.query.query.trim() : "";
+  const type = req.query.type || "multi";
+  const page = Number(req.query.page || 1);
 
   if (!query || query.length > 100) {
     return res.status(400).json({ error: "A valid search query is required" });
   }
 
+  if (!["multi", "movie", "tv", "person"].includes(type)) {
+    return res.status(400).json({ error: "A valid media type is required" });
+  }
+
+  if (!Number.isInteger(page) || page < 1 || page > 500) {
+    return res.status(400).json({ error: "A valid page is required" });
+  }
+
   try {
-    const data = await fetchTMDBJson("/search/multi", {
+    const data = await fetchTMDBJson(`/search/${type}`, {
       language: "en-US",
       query,
-      page: "1",
+      page: String(page),
       include_adult: "false",
     });
 

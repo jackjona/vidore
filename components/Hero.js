@@ -59,7 +59,7 @@ const HomeHero = ({ data = [] }) => {
                 className="relative z-10 shrink-0"
               >
                 <img
-                  className="rounded-lg drop-shadow-2xl w-40 h-56 md:w-72 md:h-96 lg:w-80 lg:h-[30rem] hover:scale-[1.02] transition-transform duration-300 object-cover"
+                  className="block aspect-[2/3] w-40 rounded-lg bg-gray-800 object-cover object-center drop-shadow-2xl transition-transform duration-300 hover:scale-[1.02] md:w-72 lg:w-80"
                   src={item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "/placeholder.png"}
                   alt={title}
                   loading="lazy"

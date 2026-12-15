@@ -2,6 +2,8 @@ import Link from "next/link";
 
 const links = [
   { href: "/", label: "Home" },
+  { href: "/discover", label: "Discover" },
+  { href: "/watchlist", label: "Watchlist" },
   { href: "/about", label: "About" },
   { href: "/search", label: "Search" },
 ];
@@ -24,7 +26,7 @@ export default function Footer() {
           />
         </Link>
         <nav aria-label="Footer navigation">
-          <ul className="flex flex-row gap-6 font-medium">
+          <ul className="flex flex-row gap-3 sm:gap-6 font-medium">
             {links.map(({ href, label }) => (
               <li key={href}>
                 <Link

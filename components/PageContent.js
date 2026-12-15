@@ -97,7 +97,7 @@ const PageContent = ({ data, type }) => {
                     className="w-56 sm:w-[500px] min-h-[400px] hover:max-h-full snap-center shrink-0 first:-ml-12 bg-secondary rounded-md hover:scale-[1.01] transition-all duration-300 ease-in-out sm:pb-4 text-ellipsis"
                   >
                     <img
-                      className="object-cover rounded drop-shadow-sm w-[500px] h-[281px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                      className="block aspect-[16/9] w-[500px] bg-gray-800 object-cover object-center rounded drop-shadow-sm hover:opacity-70 transition-all duration-500 ease-in-out"
                       src={
                         episode.still_path
                           ? `https://image.tmdb.org/t/p/w500${episode.still_path}`
@@ -187,7 +187,7 @@ const PageContent = ({ data, type }) => {
                   >
                     <Link href={`/person/${cast.id}`}>
                       <img
-                        className="rounded drop-shadow-sm w-[185px] h-[278px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                        className="block aspect-[2/3] w-[185px] bg-gray-800 object-cover object-center rounded drop-shadow-sm hover:opacity-70 transition-all duration-500 ease-in-out"
                         src={
                           cast.profile_path
                             ? `https://image.tmdb.org/t/p/w500${cast.profile_path}`
@@ -222,7 +222,7 @@ const PageContent = ({ data, type }) => {
                   >
                     <Link href={`/person/${cast.id}`}>
                       <img
-                        className="z-0 rounded drop-shadow-sm w-[185px] h-[278px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                        className="block aspect-[2/3] w-[185px] bg-gray-800 object-cover object-center rounded drop-shadow-sm hover:opacity-70 transition-all duration-500 ease-in-out"
                         src={
                           cast.profile_path
                             ? `https://image.tmdb.org/t/p/w500${cast.profile_path}`
@@ -271,7 +271,7 @@ const PageContent = ({ data, type }) => {
                         }
                       >
                         <img
-                          className="rounded drop-shadow-sm w-[185px] h-[278px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                          className="block aspect-[2/3] w-[185px] bg-gray-800 object-cover object-center rounded drop-shadow-sm hover:opacity-70 transition-all duration-500 ease-in-out"
                           src={
                             results.poster_path
                               ? `https://image.tmdb.org/t/p/w500${results.poster_path}`
@@ -333,7 +333,7 @@ const PageContent = ({ data, type }) => {
                         }
                       >
                         <img
-                          className="rounded drop-shadow-sm w-[185px] h-[278px] hover:opacity-70 transition-all duration-500 ease-in-out"
+                          className="block aspect-[2/3] w-[185px] bg-gray-800 object-cover object-center rounded drop-shadow-sm hover:opacity-70 transition-all duration-500 ease-in-out"
                           src={
                             results.poster_path
                               ? `https://image.tmdb.org/t/p/w500${results.poster_path}`

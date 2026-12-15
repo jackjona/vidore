@@ -24,7 +24,7 @@ const SliderContent = ({ type, name, location, data, label, path }) => {
           ) => (
             <div
               key={id}
-              className="snap-center shrink-0 first:-ml-12 bg-secondary rounded-lg pb-2 hover:scale-[1.01] transition-all duration-300 ease-in-out"
+              className="w-[180px] shrink-0 snap-center overflow-hidden rounded-lg bg-secondary pb-2 transition-all duration-300 ease-in-out hover:scale-[1.01] first:-ml-12 md:w-[260px]"
               tabIndex={0}
             >
               <Link href={`/${path || media_type}/${id}`}>
@@ -42,14 +42,14 @@ const SliderContent = ({ type, name, location, data, label, path }) => {
                       : "/placeholder.png"
                   }
                   alt={titleName || original_title || "Poster"}
-                  className="rounded drop-shadow-sm w-[180px] md:w-[260px] aspect-[2/3] object-cover hover:opacity-70 transition-all duration-500 ease-in-out"
+                  className="block h-[270px] w-[180px] bg-gray-800 object-cover object-center hover:opacity-70 transition-all duration-500 ease-in-out md:h-[390px] md:w-[260px]"
                   loading="lazy"
                   decoding="async"
                   width="320"
                   height="480"
                 />
                 <div className="flex flex-col justify-center flex-wrap md:max-w-xs items-center text-center">
-                  <h3 className="w-[13rem] md:w-full text-lg md:text-xl font-extrabold mt-6 px-2">
+                  <h3 className="w-full px-2 mt-6 text-lg md:text-xl font-extrabold">
                     {titleName || original_title}
                   </h3>
                   <div className="flex flex-col md:flex-row justify-start items-center m-2">
