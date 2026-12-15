@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import Head from "next/head";
+import { APP_VERSION } from "@/lib/version";
 
 const Meta = (props) => {
   const title = `Vidore ${
@@ -13,13 +14,11 @@ const Meta = (props) => {
       : "Vidore - A modern video discovery and streaming website that includes everything you'll ever need."
   }`;
 
-  const version = "2026.03.22";
-
   useEffect(() => {
     if (typeof sessionStorage !== "undefined") {
       if (!sessionStorage.getItem("version")) {
-        console.log(`%c Version: ${version}`, `color:green`);
-        sessionStorage.setItem("version", version ? version : "true");
+        console.log(`%c Version: ${APP_VERSION}`, `color:green`);
+        sessionStorage.setItem("version", APP_VERSION);
       }
     } else {
       console.error(

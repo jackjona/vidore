@@ -112,7 +112,11 @@ const HomeHero = ({ data = [] }) => {
         );
       })}
 
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+      <div
+        role="group"
+        aria-label="Featured slides"
+        className="absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 gap-3 rounded-full bg-black/60 px-3 py-2"
+      >
         {data.map((_, i) => (
           <button
             key={i}
@@ -122,8 +126,10 @@ const HomeHero = ({ data = [] }) => {
               data[i].title || data[i].name || data[i].original_title || "Untitled"
             }`}
             aria-current={i === currentIndex ? "true" : undefined}
-            className={`h-2.5 w-2.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
-              i === currentIndex ? "bg-white" : "bg-gray-500"
+            className={`h-3 w-3 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+              i === currentIndex
+                ? "scale-125 bg-white"
+                : "bg-gray-500 hover:bg-gray-300"
             }`}
           />
         ))}

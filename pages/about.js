@@ -1,6 +1,7 @@
 import Meta from "@/components/Meta";
 import Link from "next/link";
 import React from "react";
+import { APP_VERSION } from "@/lib/version";
 
 const About = () => {
   return (
@@ -64,6 +65,9 @@ const About = () => {
             <p className="text-gray-300 font-semibold">
               Vidore does not host any content. All content on Vidore is sourced
               from third-party sources.
+            </p>
+            <p className="mt-6 text-gray-400 text-sm">
+              Version {APP_VERSION}
             </p>
           </div>
         </div>
