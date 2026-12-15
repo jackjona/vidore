@@ -1,56 +1,43 @@
 import Link from "next/link";
-import React from "react";
 
-const Footer = () => {
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/search", label: "Search" },
+];
+
+export default function Footer() {
   return (
-    <footer>
-      <nav className="relative z-10 mt-24 bg-secondary px-4 lg:px-6 py-6">
-        <div className="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl">
-          <Link
-            href="/"
-            className="flex items-center"
-            aria-label="Click to go back home"
-          >
-            <img
-              src="/logo.png"
-              width="128px"
-              height="26px"
-              className="ml-3"
-              alt=""
-            />
-          </Link>
-          <div className="flex justify-between items-center order-1">
-            <ul className="flex flex-row lg:space-x-8 mt-0 font-medium">
-              <li>
+    <footer className="relative z-10 mt-24 bg-secondary px-4 py-6 lg:px-6">
+      <div className="mx-auto flex max-w-screen-xl flex-col items-center gap-4 sm:flex-row sm:justify-between">
+        <Link
+          href="/"
+          className="flex items-center"
+          aria-label="Go to the home page"
+        >
+          <img
+            src="/logo.png"
+            width="128"
+            height="26"
+            className="h-7 w-auto"
+            alt=""
+          />
+        </Link>
+        <nav aria-label="Footer navigation">
+          <ul className="flex flex-row gap-6 font-medium">
+            {links.map(({ href, label }) => (
+              <li key={href}>
                 <Link
-                  href="/"
-                  className="block py-2 pr-4 pl-3 lg:hover:text-primary-700 lg:p-0 text-white hover:bg-gray-700 hover:text-primary lg:hover:bg-transparent border-gray-700 transition-all duration-100 ease-in-out"
+                  href={href}
+                  className="block rounded-sm py-2 text-white transition-colors hover:text-primary focus-visible:text-primary"
                 >
-                  Home
+                  {label}
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="block py-2 pr-4 pl-3 lg:hover:text-primary-700 lg:p-0 text-white hover:bg-gray-700 hover:text-primary lg:hover:bg-transparent border-gray-700 transition-all duration-100 ease-in-out"
-                >
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/search"
-                  className="block py-2 pr-4 pl-3 lg:hover:text-primary-700 lg:p-0 text-white hover:bg-gray-700 hover:text-primary lg:hover:bg-transparent border-gray-700 transition-all duration-100 ease-in-out"
-                >
-                  Search
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </footer>
   );
-};
-
-export default Footer;
+}

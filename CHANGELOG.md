@@ -5,6 +5,7 @@
 - Secured TMDB API requests behind server-only routes.
 - Improved API failure handling.
 - Added custom error pages.
+- Improved navigation, responsive layout, sliders, and search accessibility.
 - Upgraded to Next.js 16.5.1.
 - Added version info to about page
 

@@ -9,10 +9,13 @@ function Search() {
   const [data, setData] = useState(null);
   const [requestError, setRequestError] = useState(false);
 
+  const isValidQuery = (query) =>
+    query.length > 0 && !/^(https?:\/\/|www\.)/i.test(query);
+
   useEffect(() => {
     const query = inputValue.trim();
 
-    if (!query) {
+    if (!isValidQuery(query)) {
       return undefined;
     }
 
@@ -56,41 +59,41 @@ function Search() {
     e.preventDefault();
     const query = inputValue.trim();
 
-    if (/^(https?:\/\/|www\.)/i.test(query)) {
-      setValidQuery(false);
-    } else if (!query) {
-      setValidQuery(false);
-    } else {
-      setValidQuery(true);
-    }
+    setValidQuery(isValidQuery(query));
   };
 
   return (
     <>
       <Meta />
       <div
-        className={`text-white flex flex-col justify-center items-center  ${
+        className={`text-white flex flex-col items-center ${
           inputValue === "" && data === null ? "h-[80vh]" : "h-full mt-20"
         }`}
       >
-        <form onSubmit={onSubmit}>
-          <div className="flex flex-col items-center justify-center text-center">
-            <div className="flex flex-col justify-center items-center">
-              <h3 className="text-xl sm:text-3xl font-semibold mb-10">
-                Search For A Movie, TV Show, Or Person
-              </h3>
+        <form onSubmit={onSubmit} className="w-full max-w-2xl px-6">
+          <div className="flex flex-col items-center text-center">
+            <h1 className="mb-3 text-2xl font-bold sm:text-4xl">
+              Find Something to Watch
+            </h1>
+            <p className="mb-8 text-gray-400">
+              Search for movies, TV shows, and people.
+            </p>
+            <div className="flex w-full flex-col gap-3 sm:flex-row">
               <input
                 type="text"
                 name="search"
                 aria-label="Search"
-                placeholder=" John Wick"
-                className="rounded-md w-7/12 ease-in-out px-2 py-3 text-gray-200/90 text-sm bg-slate-700 border-4 border-gray-400 focus:outline-none focus:ring-4 focus:ring-slate-700"
+                aria-invalid={!validQuery}
+                aria-describedby="search-status"
+                placeholder="Try John Wick"
+                className="min-w-0 flex-1 rounded-lg border border-gray-600 bg-slate-800 px-4 py-3 text-gray-100 placeholder:text-gray-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
                 value={inputValue}
                 onChange={(e) => {
                   const value = e.target.value;
                   setInputValue(value);
+                  setValidQuery(isValidQuery(value));
 
-                  if (!value.trim()) {
+                  if (!isValidQuery(value.trim())) {
                     setData(null);
                     setRequestError(false);
                     setLoading(false);
@@ -98,33 +101,36 @@ function Search() {
                 }}
                 required
               />
+              <button
+                type="submit"
+                className="rounded-lg bg-primary px-8 py-3 font-semibold shadow-lg shadow-primary/20 transition-colors hover:bg-sky-500"
+              >
+                Search
+              </button>
             </div>
-            <button className="mt-10 my-6 ont-semibold text-md  bg-primary ring ring-primary ring-offset-2 ring-offset-white-100 py-4 px-10 rounded-xl shadow-lg shadow-primary hover:shadow-xl hover:bg-sky-500 transition duration-300 delay-40 hover:delay-40">
-              Search
-            </button>
-            {validQuery === false && (
-              <div id="formError">
-                <p className="mt-2 max-w-lg text-red-600/80 break-words capitalize">
+            <div id="search-status" className="mt-3 min-h-8" aria-live="polite">
+              {!validQuery && (
+                <p role="alert" className="text-red-400">
                   Invalid Query. Please only search using words.
                 </p>
-              </div>
-            )}
-            {requestError && (
-              <p role="alert" className="mt-2 text-red-600/80">
-                Search is temporarily unavailable. Please try again.
-              </p>
-            )}
+              )}
+              {requestError && (
+                <p role="alert" className="text-red-400">
+                  Search is temporarily unavailable. Please try again.
+                </p>
+              )}
+            </div>
           </div>
         </form>
 
-        <div className="flex flex-wrap justify-center mb-20">
+        <div className="mb-20 flex flex-wrap justify-center" aria-live="polite">
           {isLoading ? (
             <p className="m-10 h-[56vh] font-bold text-2xl">Searching...</p>
           ) : data != null && data.results.length != 0 ? (
             data.results.map((result) => (
               <div
                 key={result.id}
-                className="bg-secondary rounded-md hover:scale-[1.01] transition-all duration-300 ease-in-out pb-4 mx-1 sm:mx-3 mt-16"
+                className="mx-1 mt-16 w-[185px] overflow-hidden rounded-lg bg-secondary pb-4 transition-all duration-300 ease-in-out hover:scale-[1.01] sm:mx-3"
               >
                 <Link href={`/${result.media_type}/${result.id}`}>
                   <img
@@ -138,16 +144,24 @@ function Search() {
                           }`
                         : "/placeholder.png"
                     }
-                    alt=""
+                    alt={
+                      result.name ||
+                      result.title ||
+                      result.original_name ||
+                      result.original_title ||
+                      "Search result"
+                    }
                     loading="lazy"
                     width="185px"
                     height="278px"
                   />
 
-                  <div className=" px-3 pt-2 w-32">
+                  <div className="px-3 pt-3">
                     <p className="text-xl font-bold break-words">
-                      {result.name ? result.name : result.original_name}
-                      {result.title ? result.title : result.original_title}
+                      {result.name ||
+                        result.title ||
+                        result.original_name ||
+                        result.original_title}
                     </p>
                     <p className="text-sm text-gray-400 font-normal italic pt-1">
                       {result.character}
@@ -156,7 +170,7 @@ function Search() {
                 </Link>
               </div>
             ))
-          ) : requestError ? null : (
+          ) : requestError || !validQuery ? null : (
             <p
               className={`${
                 !inputValue && "hidden"
