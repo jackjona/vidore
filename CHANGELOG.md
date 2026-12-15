@@ -9,6 +9,7 @@
 - Added discovery page.
 - Added (local) watchlist support
 - Added share/deep-link support
+- Added TMDB reviews to movie and TV pages.
 - Upgraded to Next.js 16.5.1.
 - Added version info to about page
 

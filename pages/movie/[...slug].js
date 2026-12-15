@@ -87,7 +87,7 @@ export async function getServerSideProps({ params }) {
     const [movieData, providerData] = await Promise.all([
       fetchTMDBJson(`/movie/${slug}`, {
         append_to_response:
-          "content_ratings,videos,keywords,credits,recommendations",
+          "content_ratings,videos,keywords,credits,recommendations,reviews",
       }),
       fetchTMDBJson(`/movie/${slug}/watch/providers`),
     ]);

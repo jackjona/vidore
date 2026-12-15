@@ -172,6 +172,73 @@ const PageContent = ({ data, type }) => {
           </div>
         </div>
       )}
+      {data.reviews?.results?.length > 0 && (
+        <section
+          id="reviews"
+          className="mx-auto mt-12 max-w-5xl px-4 text-white sm:px-6"
+        >
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-3xl font-bold">Reviews</h2>
+              <p className="mt-2 text-sm text-gray-400">
+                Reviews sourced from TMDB
+              </p>
+            </div>
+            <span className="rounded-full bg-secondary px-3 py-1 text-sm text-gray-300">
+              {data.reviews.total_results}
+            </span>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            {data.reviews.results.slice(0, 6).map((review) => (
+              <article
+                key={review.id}
+                className="rounded-xl border border-white/10 bg-secondary p-5 shadow-lg shadow-black/10"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="font-semibold">
+                      {review.author || "Anonymous"}
+                    </h3>
+                    {review.created_at && (
+                      <p className="mt-1 text-xs text-gray-400">
+                        {new Date(review.created_at).toLocaleDateString(
+                          "en-US",
+                          {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          },
+                        )}
+                      </p>
+                    )}
+                  </div>
+                  {review.author_details?.rating != null && (
+                    <span className="rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
+                      {review.author_details.rating}/10
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-4 whitespace-pre-line text-sm leading-6 text-gray-300 line-clamp-6">
+                  {review.content}
+                </p>
+
+                {review.url && (
+                  <Link
+                    href={review.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex text-sm font-semibold text-primary transition-colors hover:text-sky-400"
+                  >
+                    Read full review on TMDB
+                  </Link>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       {data.credits.cast && data.credits.cast.length != 0 && (
         <div id="cast">
           {data.credits.cast.length > 5 ? (
