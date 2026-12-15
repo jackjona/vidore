@@ -36,3 +36,5 @@ const sentryWebpackPluginOptions = {
 };
 
 module.exports = withSentryConfig(nextConfig, sentryWebpackPluginOptions);
+
+import('@opennextjs/cloudflare').then(m => m.initOpenNextCloudflareForDev());

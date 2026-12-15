@@ -2,16 +2,17 @@
 
 ## 2026.12.15
 
-- Secured TMDB API requests behind server-only routes.
-- Improved API failure handling.
 - Added custom error pages.
-- Improved navigation, responsive layout, sliders, and search accessibility.
+- Added Cloudflare/OpenNext configuration
 - Added discovery page.
 - Added (local) watchlist support
 - Added share/deep-link support
 - Added TMDB reviews to movie and TV pages.
-- Upgraded to Next.js 16.5.1.
 - Added version info to about page
+- Secured TMDB API requests behind server-only routes.
+- Improved API failure handling.
+- Improved navigation, responsive layout, sliders, and search accessibility.
+- Upgraded to Next.js 16.5.1.
 
 ## 2026.12.04
 
