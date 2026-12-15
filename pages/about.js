@@ -8,7 +8,8 @@ const About = () => {
     <div className="bg-hero min-h-screen m-0 p-0">
       <style jsx>{`
         .bg-hero {
-          background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+          background:
+            linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
             url("/about-bg.jpg");
           margin-bottom: -14vh;
         }
@@ -61,14 +62,33 @@ const About = () => {
                 for more information.
               </p>
             </div>
+            <div className="flex flex-col justify-center items-center mt-4 lg:mt-2 text-gray-300 text-sm">
+              <img
+                src="https://www.commonsensemedia.org/themes/custom/common_sense/images/favicons/favicon-96x96.png"
+                width="64"
+                height="64"
+                alt=""
+                className="rounded-lg"
+              />
+              <p>
+                Ratings and content guidance from{" "}
+                <Link
+                  href="https://www.commonsensemedia.org"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:text-green-400"
+                >
+                  Common Sense Media
+                </Link>
+                .
+              </p>
+            </div>
             <br />
             <p className="text-gray-300 font-semibold">
               Vidore does not host any content. All content on Vidore is sourced
               from third-party sources.
             </p>
-            <p className="mt-6 text-gray-400 text-sm">
-              Version {APP_VERSION}
-            </p>
+            <p className="mt-6 text-gray-400 text-sm">Version {APP_VERSION}</p>
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@
 
 - Added custom error pages.
 - Added Cloudflare/OpenNext configuration
+- Added Common Sense Media ratings and content guidance to movie and TV pages.
 - Added discovery page.
 - Added (local) watchlist support
 - Added share/deep-link support

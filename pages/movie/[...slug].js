@@ -5,6 +5,7 @@ import PageContent from "@/components/PageContent";
 import PageHero from "@/components/PageHero";
 import { fetchTMDBJson } from "@/lib/tmdb";
 import StructuredData from "@/components/StructuredData";
+import CommonSenseRatings from "@/components/CommonSenseRatings";
 
 const Slug = ({ data, provider }) => {
   const [openTrailer, setOpenTrailer] = useState(false);
@@ -70,6 +71,7 @@ const Slug = ({ data, provider }) => {
           showTrailer={showTrailer}
           movie
         />
+        <CommonSenseRatings title={data.title || data.original_title} />
         <PageContent data={data} type="movie" />
       </div>
     </>
@@ -91,7 +93,6 @@ export async function getServerSideProps({ params }) {
       }),
       fetchTMDBJson(`/movie/${slug}/watch/providers`),
     ]);
-
     return {
       props: {
         data: movieData,

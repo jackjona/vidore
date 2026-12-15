@@ -3,6 +3,14 @@ import Link from "next/link";
 import Slider from "./Slider";
 import Loader from "./Loader";
 
+const formatReviewDate = (date) =>
+  new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(date));
+
 const PageContent = ({ data, type }) => {
   const [seasonData, setSeasonData] = useState(null);
   const [seasonNumber, setSeasonNumber] = useState(1);
@@ -202,14 +210,7 @@ const PageContent = ({ data, type }) => {
                     </h3>
                     {review.created_at && (
                       <p className="mt-1 text-xs text-gray-400">
-                        {new Date(review.created_at).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          },
-                        )}
+                        {formatReviewDate(review.created_at)}
                       </p>
                     )}
                   </div>
