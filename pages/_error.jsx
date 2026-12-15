@@ -1,8 +1,17 @@
 import * as Sentry from "@sentry/nextjs";
 import Error from "next/error";
+import ErrorPage from "@/components/ErrorPage";
 
 const CustomErrorComponent = (props) => {
-  return <Error statusCode={props.statusCode} />;
+  const statusCode = props.statusCode || 500;
+
+  return (
+    <ErrorPage
+      statusCode={statusCode}
+      title="Something Went Wrong"
+      description="Vidore encountered an unexpected error. Please try again."
+    />
+  );
 };
 
 CustomErrorComponent.getInitialProps = async (contextData) => {
